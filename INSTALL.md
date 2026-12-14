@@ -39,8 +39,8 @@ Requirements: `as` and `ld` (standard GNU binutils), `make`, GCC. No
 libc, no other dependencies.
 
 ```bash
-git clone https://github.com/nova-lang/nova.git
-cd nova
+git clone https://github.com/amoufaq5/NOVA.git
+cd NOVA
 make            # builds bin/nova (stage 1 via the assembly bootstrap)
 make self-host  # verifies stage2.s == stage3.s (self-hosting)
 make test       # runs the test suite
@@ -52,29 +52,38 @@ make test       # runs the test suite
 ## 2. curl-bash installer
 
 Once the release workflow has published `v0.1.0` (or later), a single
-command installs Nova for the current OS/arch:
+command installs Nova for the current OS/arch. (No release of
+`amoufaq5/NOVA` has been published yet, so until then the installer
+stops with a download error; build from source instead.)
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/nova-lang/nova/main/tools/install.sh | sh
+curl -sSL https://raw.githubusercontent.com/amoufaq5/NOVA/claude/nova-language-design-dZn3q/tools/install.sh | sh
 ```
 
 The script detects your OS + architecture, downloads the matching
-`nova-${platform}.tar.gz` from the latest GitHub Release, extracts it
+`nova-${platform}.tar.gz` and the release's `SHA256SUMS` from GitHub
+Releases, verifies the tarball's SHA-256 against `SHA256SUMS` (and
+stops without installing anything if the file is missing, has no entry
+for the tarball, or does not match), extracts it
 to `~/.local/bin/`, and appends `~/.local/bin` to your shell PATH if
 it is not already there. Override the destination with
 `NOVA_PREFIX=/usr/local/bin` or pin a version with
-`NOVA_VERSION=v0.2.0`.
+`NOVA_VERSION=v0.2.0`. `NOVA_SKIP_VERIFY=1` skips the checksum check
+(with a warning); it exists for testing, not for real installs.
 
 The installer source lives at `tools/install.sh`.
 
 ## 3. Homebrew
 
 A Homebrew formula template lives at `tools/Formula/nova.rb` and will
-be published in a dedicated tap repository (`nova-lang/homebrew-nova`)
-once `v0.1.0` lands. End-user usage:
+be published in a dedicated tap repository (`amoufaq5/homebrew-nova`)
+once `v0.1.0` lands. **That tap repository does not exist yet**: it has
+to be created (with the formula at `Formula/nova.rb`, its `sha256`
+markers filled by `packaging/homebrew/bump-formula.sh`) before the
+commands below work. End-user usage, once it exists:
 
 ```bash
-brew tap nova-lang/nova
+brew tap amoufaq5/nova
 brew install nova
 ```
 
@@ -85,7 +94,8 @@ maintainer workflow that regenerates the formula's `sha256`.
 ## 4. Manual download
 
 Direct downloads are available on the
-[GitHub Releases page](https://github.com/nova-lang/nova/releases):
+[GitHub Releases page](https://github.com/amoufaq5/NOVA/releases)
+(none published yet):
 
 | Platform        | Tarball                            | Notes                                                   |
 | --------------- | ---------------------------------- | ------------------------------------------------------- |
@@ -93,7 +103,11 @@ Direct downloads are available on the
 | Windows x86-64  | `nova-windows-x86_64.tar.gz`       | `bin/nova.exe`; copy onto `%PATH%`.                     |
 | macOS x86-64    | `nova-macos-x86_64.tar.gz`         | Ships as `nova_macos.o`; link locally with `clang -o nova nova_macos.o`. |
 
-Each tarball is accompanied by `*.sha256` for integrity checking.
+Each release carries a `SHA256SUMS` file covering every artifact (plus a
+per-tarball `*.sha256`). Check a download from the directory holding
+both files, e.g.
+`grep ' nova-linux-x86_64.tar.gz$' SHA256SUMS | sha256sum -c` (Linux) or
+`grep ' nova-macos-x86_64.tar.gz$' SHA256SUMS | shasum -a 256 -c` (macOS).
 
 ## 5. Debian / Ubuntu (.deb)
 

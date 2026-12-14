@@ -15,5 +15,6 @@ To uninstall, run:
   sudo rm -rf /usr/local/share/doc/nova
   sudo rm -f /usr/local/share/man/man1/nova.1
 
-For the Homebrew install path instead, see:
-  https://github.com/nova-lang/homebrew-nova
+For the Homebrew install path instead, see INSTALL.md in
+  https://github.com/amoufaq5/NOVA (the tap repository,
+  github.com/amoufaq5/homebrew-nova, is not published yet).

@@ -8,4 +8,4 @@ nova (0.1.0-1) unstable; urgency=low
   * Ships /usr/local/bin/nova, nova(1) manual page, and a curated
     examples tree under /usr/share/doc/nova/.
 
- -- Nova Project <maintainers@nova-lang.org>  Mon, 01 Jun 2026 00:00:00 +0000
+ -- NOVA maintainers <noreply@users.noreply.github.com>  Mon, 01 Jun 2026 00:00:00 +0000

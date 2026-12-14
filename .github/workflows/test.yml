@@ -50,3 +50,6 @@ jobs:
 
       - name: Test suite against known failures
         run: bash scripts/check_test_baseline.sh
+
+      - name: Installer checksum verification (tools/install.sh)
+        run: bash tests/test_install_verify.sh

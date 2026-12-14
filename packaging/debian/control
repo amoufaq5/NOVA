@@ -5,8 +5,8 @@ Priority: optional
 Architecture: amd64
 Depends: binutils, libc6
 Recommends: gcc
-Maintainer: Nova Project <maintainers@nova-lang.org>
-Homepage: https://github.com/nova-lang/nova
+Maintainer: NOVA maintainers <noreply@users.noreply.github.com>
+Homepage: https://github.com/amoufaq5/NOVA
 Description: Self-hosting Nova programming language compiler
  Nova is a self-hosting compiled language that targets x86-64 (Linux,
  Windows, macOS) and ARM64 (Linux, Android, iOS, Windows) without a

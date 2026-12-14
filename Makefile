@@ -14,7 +14,7 @@ COMPILER_SRC = src/compiler/ast.nova \
                src/pkg/pkg.nova \
                src/compiler/compiler.nova
 
-.PHONY: all clean test bootstrap stage1 self-host test-all examples cross-macos cross-windows cross-winarm64 smoke-windows smoke-winarm64 smoke-macos smoke-wasm smoke-wasm-file smoke-wasi-preopens smoke-gpu smoke-dwarf smoke-simd-wasm-v128 bench-simd bench-simd-sad bench-simd-wasm bench-int-safe hello hello-windows hello-windows-arm64 hello-macos hello-wasm hello-arm64-linux install package-deb package-pkg package-msi package-all
+.PHONY: all clean test test-install bootstrap stage1 self-host test-all examples cross-macos cross-windows cross-winarm64 smoke-windows smoke-winarm64 smoke-macos smoke-wasm smoke-wasm-file smoke-wasi-preopens smoke-gpu smoke-dwarf smoke-simd-wasm-v128 bench-simd bench-simd-sad bench-simd-wasm bench-int-safe hello hello-windows hello-windows-arm64 hello-macos hello-wasm hello-arm64-linux install package-deb package-pkg package-msi package-all
 
 all: bin/nova
 
@@ -563,6 +563,12 @@ smoke-mobile-ios: bin/nova examples/hello_arm64_ios_reference.s
 test: bin/nova
 	@bash scripts/check_version.sh
 	@bash scripts/check_test_baseline.sh
+	@bash tests/test_install_verify.sh
+
+# tools/install.sh checksum verification (no network; fake releases in a
+# temp dir via file:// URLs). Also part of `make test`.
+test-install:
+	@bash tests/test_install_verify.sh
 
 # Run all tests using test runner
 test-all: bin/nova
@@ -581,21 +587,6 @@ examples: bin/nova
 		echo ""; \
 	done
 
-# Run the cognitive agent
-agent: bin/nova
-	@cat src/runtime/scheduler.nova src/runtime/db.nova \
-		src/core/safety.nova src/core/goal.nova src/core/imagination.nova \
-		src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-		src/core/node.nova src/core/channel.nova src/core/path.nova \
-		src/core/soul.nova \
-		src/mind/academic.nova src/mind/experiential.nova src/mind/emotion.nova \
-		src/mind/memory.nova src/mind/reasoning.nova \
-		src/agent/agent.nova > /tmp/nova_agent.nova
-	@bin/nova /tmp/nova_agent.nova -o /tmp/nova_agent.s && \
-	$(AS) -o /tmp/nova_agent.o /tmp/nova_agent.s && \
-	$(LD) -o /tmp/nova_agent /tmp/nova_agent.o && \
-	/tmp/nova_agent
-
 # Compile a single .nova file and run it
 run: bin/nova
 	@if [ -z "$(FILE)" ]; then echo "Usage: make run FILE=path/to/file.nova"; exit 1; fi
@@ -609,8 +600,6 @@ stats:
 	@echo "=== Nova Codebase Stats ==="
 	@echo -n "Bootstrap assembly: "; wc -l boot/nova_boot.s | awk '{print $$1 " lines"}'
 	@echo -n "Compiler (Nova):    "; cat $(COMPILER_SRC) | wc -l | awk '{print $$0 " lines"}'
-	@echo -n "Core types:         "; cat src/core/*.nova 2>/dev/null | wc -l | awk '{print $$0 " lines"}'
-	@echo -n "Mind systems:       "; cat src/mind/*.nova 2>/dev/null | wc -l | awk '{print $$0 " lines"}'
 	@echo -n "Runtime:            "; cat src/runtime/*.nova 2>/dev/null | wc -l | awk '{print $$0 " lines"}'
 	@echo -n "Tests:              "; cat tests/*.nova 2>/dev/null | wc -l | awk '{print $$0 " lines"}'
 	@echo -n "Examples:           "; cat examples/*.nova 2>/dev/null | wc -l | awk '{print $$0 " lines"}'

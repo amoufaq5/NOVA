@@ -71,7 +71,7 @@ Steps:
 
   2. Build the component:
        pkgbuild --root dist/pkg-stage/payload \\
-                --identifier org.nova-lang.nova \\
+                --identifier io.github.amoufaq5.nova \\
                 --version ${VERSION} \\
                 --install-location / \\
                 --scripts dist/pkg-stage/scripts \\
@@ -129,7 +129,7 @@ install -m 0755 "$PKG_RES/scripts/postinstall" "$STAGE_DIR/scripts/postinstall"
 info "running pkgbuild ..."
 pkgbuild \
     --root "$STAGE_DIR/payload" \
-    --identifier org.nova-lang.nova \
+    --identifier io.github.amoufaq5.nova \
     --version "$VERSION" \
     --install-location / \
     --scripts "$STAGE_DIR/scripts" \

@@ -53,26 +53,30 @@ Pre-release versions use `vX.Y.Z-rcN` and trigger the same workflow.
    - Cross-emit a macOS `.o` via `clang -target x86_64-apple-darwin`
      (users link locally on macOS with `clang -o nova nova_macos.o`).
    - Tar each up as `nova-${platform}.tar.gz` plus a `.sha256` file.
+   - Write one `SHA256SUMS` over every artifact (tarballs, .deb, .pkg,
+     .msi). `tools/install.sh` refuses to install a tarball that is not
+     listed in it or does not match.
    - Attach all artifacts to a GitHub Release named `Nova vX.Y.Z`.
 
 6. **Regenerate the Homebrew sha256.**
 
    ```bash
-   curl -sSLo /tmp/nova.tar.gz \
-     "https://github.com/nova-lang/nova/releases/download/vX.Y.Z/nova-macos-x86_64.tar.gz"
-   shasum -a 256 /tmp/nova.tar.gz
+   VERSION=X.Y.Z packaging/homebrew/bump-formula.sh
    ```
 
-   Update `tools/Formula/nova.rb` with the new sha256, copy it into
-   the [`homebrew-nova` tap repository](https://github.com/nova-lang/homebrew-nova),
-   and push.
+   This downloads each tarball and the release's `SHA256SUMS`, aborts on
+   a mismatch, and writes the hashes into `tools/Formula/nova.rb`
+   (replacing the `FILLED_BY_BUMP_FORMULA_SH_*` markers). Copy the
+   formula into the `amoufaq5/homebrew-nova` tap repository and push
+   (or run with `PUSH_TAP=1`). **That tap repository does not exist
+   yet**; create it before the first release.
 
 7. **Smoke-test the install paths.** From a clean shell on each
    platform:
 
    ```bash
-   curl -sSL https://raw.githubusercontent.com/nova-lang/nova/main/tools/install.sh | sh
-   brew tap nova-lang/nova
+   curl -sSL https://raw.githubusercontent.com/amoufaq5/NOVA/claude/nova-language-design-dZn3q/tools/install.sh | sh
+   brew tap amoufaq5/nova
    brew install nova
    ```
 

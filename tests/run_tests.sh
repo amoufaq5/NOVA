@@ -32,60 +32,9 @@ for test_file in tests/test_*.nova; do
             ;;
     esac
 
-    # M7/M8/M9 tests need combined source files (strip import lines to avoid double-include)
+    # Some tests need combined source files (strip import lines to avoid double-include)
     INPUT="$test_file"
     case "$test_name" in
-        test_m7_core)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/core/soul.nova src/runtime/scheduler.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_m8_mind)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/core/soul.nova src/runtime/scheduler.nova \
-                src/mind/academic.nova src/mind/experiential.nova src/mind/emotion.nova \
-                src/mind/memory.nova src/mind/reasoning.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_flow_ops)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/core/soul.nova src/runtime/scheduler.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_m9_fullsystem)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/core/soul.nova src/runtime/scheduler.nova \
-                src/mind/academic.nova src/mind/experiential.nova src/mind/emotion.nova \
-                src/mind/memory.nova src/mind/reasoning.nova \
-                "$test_file" > /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_scheduler)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/runtime/scheduler.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_mind)
-            cat src/core/moment.nova src/core/signal.nova src/core/similarity.nova \
-                src/core/node.nova src/core/channel.nova src/core/path.nova \
-                src/runtime/scheduler.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
         test_runtime)
             cat src/runtime/syscall.nova src/runtime/alloc.nova \
                 src/runtime/string.nova src/runtime/io.nova \
@@ -112,45 +61,8 @@ for test_file in tests/test_*.nova; do
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
             INPUT="/tmp/nova_combined_test.nova"
             ;;
-        test_cognitive_llm)
-            cat src/runtime/mem.nova src/runtime/simd.nova src/runtime/tensor.nova \
-                src/runtime/confidence.nova src/agent/cognitive_llm.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
         test_channel)
             cat src/runtime/chan.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_belief)
-            cat src/core/belief.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_goal)
-            cat src/core/goal.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_safety_audit)
-            cat src/core/safety.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_imagination)
-            cat src/core/imagination.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_concept)
-            cat src/runtime/embed.nova src/core/knowledge.nova src/core/concept.nova \
                 > /tmp/nova_combined_test.nova
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
             INPUT="/tmp/nova_combined_test.nova"
@@ -188,32 +100,6 @@ for test_file in tests/test_*.nova; do
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
             INPUT="/tmp/nova_combined_test.nova"
             ;;
-        test_associative)
-            cat src/runtime/mem.nova src/runtime/simd.nova src/runtime/tensor.nova \
-                src/cognitive/associative.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_hdc)
-            cat src/runtime/mem.nova src/runtime/simd.nova \
-                src/cognitive/hdc.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_sdr)
-            cat src/cognitive/sdr.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_active_inference)
-            cat src/cognitive/active_inference.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
         test_timeseries)
             cat src/runtime/timeseries.nova \
                 > /tmp/nova_combined_test.nova
@@ -232,18 +118,6 @@ for test_file in tests/test_*.nova; do
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
             INPUT="/tmp/nova_combined_test.nova"
             ;;
-        test_resonance)
-            cat src/cognitive/resonance.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_atom_lifecycle)
-            cat src/cognitive/atom_lifecycle.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
         test_visualizer)
             cat src/tooling/visualizer.nova \
                 > /tmp/nova_combined_test.nova
@@ -257,7 +131,9 @@ for test_file in tests/test_*.nova; do
             INPUT="/tmp/nova_combined_test.nova"
             ;;
         test_kg_visualizer)
-            cat src/runtime/embed.nova src/core/knowledge.nova \
+            # Needs kg_* from src/core/knowledge.nova, archived with the MSC
+            # libraries (ARCHIVE.md); listed in tests/known_failures.txt.
+            cat src/runtime/embed.nova \
                 src/tooling/kg_visualizer.nova \
                 > /tmp/nova_combined_test.nova
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
@@ -269,32 +145,10 @@ for test_file in tests/test_*.nova; do
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
             INPUT="/tmp/nova_combined_test.nova"
             ;;
-        test_causal_library)
-            cat src/cognitive/causal_library.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_predictive_coding)
-            cat src/cognitive/predictive_coding.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_skill)
-            cat src/cognitive/skill.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
-        test_self_model)
-            cat src/cognitive/self_model.nova \
-                > /tmp/nova_combined_test.nova
-            grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova
-            INPUT="/tmp/nova_combined_test.nova"
-            ;;
         test_federation)
-            cat src/runtime/embed.nova src/core/knowledge.nova \
+            # fed_* call kg_* from src/core/knowledge.nova, archived with the
+            # MSC libraries (ARCHIVE.md); listed in tests/known_failures.txt.
+            cat src/runtime/embed.nova \
                 src/runtime/federation.nova \
                 > /tmp/nova_combined_test.nova
             grep -v '^import ' "$test_file" >> /tmp/nova_combined_test.nova

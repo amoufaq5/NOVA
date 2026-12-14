@@ -1,7 +1,12 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: nova
-Upstream-Contact: Nova Project <maintainers@nova-lang.org>
-Source: https://github.com/nova-lang/nova
+Upstream-Contact: https://github.com/amoufaq5/NOVA/issues
+Source: https://github.com/amoufaq5/NOVA
+Comment: The project has no maintainer mailbox. Report issues at
+ https://github.com/amoufaq5/NOVA/issues. The address in the control
+ Maintainer field and the changelog trailer
+ (noreply@users.noreply.github.com) is a non-delivering placeholder,
+ present only because those fields require an RFC 5322 address.
 
 Files: *
 Copyright: 2025-2026 The Nova Project

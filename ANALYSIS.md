@@ -38,7 +38,7 @@ written in NOVA and bootstrapped from a handwritten x86-64 assembly seed.
 | Compiler written in NOVA | `src/compiler/` — lexer, parser, AST, IR, register allocator, x86-64 lowering, codegen (~16.5k lines per README). |
 | Multi-target codegen | Linux x86-64, Windows x86-64 (PE32+), macOS x86-64, WASM/WASI, Linux ARM64, Windows ARM64 — exercised by `hello_*`/`hello_arm64*`/`hello_win32`/`hello_wasm` examples and cross-compile Make rules. |
 | Editor/tooling stack | `tools/nova-lsp/` (pygls LSP), `tools/nova-dap/` (DAP over gdb-mi), `tools/tree-sitter-nova/` grammar, `tools/vscode-nova/` VSIX. |
-| Cognitive primitives as language features | `mind {}`, `soul {}`, `system {}` blocks; seven flow operators (`~>`, `<~`, `=>>`, `<<~`, `~~>`, `<=>`, `|~>`); core types under `src/core/` (moment, signal, node, channel, path, belief, goal, soul). |
+| Cognitive primitives as language features | `mind {}`, `soul {}`, `system {}` blocks; seven flow operators (`~>`, `<~`, `=>>`, `<<~`, `~~>`, `<=>`, `|~>`); the core types they lower to (`src/core/`: moment, signal, node, channel, path, belief, goal, soul) were archived in audit F-11, see [ARCHIVE.md](ARCHIVE.md), so the syntax no longer builds on its own. |
 | Test suite | README reports 182 tests (176 pass, 6 skip); `tests/` tree is present. |
 
 ### Honest risks and caveats
@@ -72,9 +72,9 @@ rest are wired up but **gated on pushing the `v0.1.0` release tag**, which fires
 | # | Path | Mechanism | Readiness |
 |---|---|---|---|
 | 1 | Build from source | `git clone` + `make` (needs only `as`, `ld`, `make`, GCC) | **Ready today.** No prebuilt binary required. |
-| 2 | `curl \| sh` one-liner | `tools/install.sh` pulls the matching tarball from GitHub Releases | Wired; **blocked on `v0.1.0` tag** firing `release.yml`. |
-| 3 | Homebrew | `brew tap nova-lang/nova && brew install nova` (formula in `tools/Formula/nova.rb`) | Wired; **blocked** on tag + tap-repo publish. |
-| 4 | Manual download | Per-platform tarball + `.sha256` from the Releases page | Wired; **blocked** on tag (no release assets yet). |
+| 2 | `curl \| sh` one-liner | `tools/install.sh` pulls the matching tarball from GitHub Releases and verifies it against the release's `SHA256SUMS` | Wired; **blocked on `v0.1.0` tag** firing `release.yml`. |
+| 3 | Homebrew | `brew tap amoufaq5/nova && brew install nova` (formula in `tools/Formula/nova.rb`) | Wired; **blocked** on tag + creating the `amoufaq5/homebrew-nova` tap repo (does not exist yet). |
+| 4 | Manual download | Per-platform tarball + `SHA256SUMS` / `.sha256` from the Releases page | Wired; **blocked** on tag (no release assets yet). |
 | 5 | Debian/Ubuntu `.deb` | `sudo apt install ./nova_0.1.0_amd64.deb` (`scripts/build-deb.sh`) | Buildable locally; **release artifact blocked** on tag. |
 | 6 | macOS `.pkg` | `sudo installer -pkg nova-0.1.0.pkg -target /` (`scripts/build-pkg.sh`) | Buildable locally; unsigned until an Apple Developer ID cert is configured; **release artifact blocked** on tag. |
 | 7 | Windows `.msi` | `msiexec /i nova-0.1.0.msi` (`scripts/build-msi.sh`, WiX 3.x) | Buildable locally; **release artifact blocked** on tag. |

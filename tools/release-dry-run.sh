@@ -16,6 +16,8 @@
 # Output:
 #   dist/release/nova-${target}.tar.gz
 #   dist/release/nova-${target}.tar.gz.sha256
+#   dist/release/SHA256SUMS   (all staged tarballs; tools/install.sh
+#                              verifies against it)
 #
 # Failure modes deliberately surfaced:
 #   - missing cross-toolchain (mingw / clang) -> warn and skip with
@@ -153,9 +155,20 @@ for entry in "${TARGETS[@]}"; do
     STAGED+=("$target")
 done
 
+# ------------------------------------------------------------ SHA256SUMS --
+# Same file the release workflow publishes; install.sh fetches it from the
+# directory of NOVA_URL and refuses to install on a mismatch.
+rm -f "$DIST_DIR/SHA256SUMS"
+if [ ${#STAGED[@]} -gt 0 ]; then
+    ( cd "$DIST_DIR" && for target in "${STAGED[@]}"; do
+          sha256_cmd "nova-${target}.tar.gz"
+      done >SHA256SUMS )
+    info "SHA256SUMS -> $DIST_DIR/SHA256SUMS"
+fi
+
 # ---------------------------------------------------------------- summary --
 echo ""
-echo "Would publish to GitHub Release ${TAG} (https://github.com/nova-lang/nova/releases):"
+echo "Would publish to GitHub Release ${TAG} (https://github.com/amoufaq5/NOVA/releases):"
 echo ""
 for target in "${STAGED[@]}"; do
     tarball="$DIST_DIR/nova-${target}.tar.gz"
@@ -168,7 +181,8 @@ echo ""
 echo "To actually publish, push the tag and let .github/workflows/release.yml run:"
 echo "    git tag ${TAG} && git push origin ${TAG}"
 echo ""
-echo "Smoke-test the dry-run tarball locally with install.sh:"
+echo "Smoke-test the dry-run tarball locally with install.sh (verifies it"
+echo "against dist/release/SHA256SUMS):"
 if [ ${#STAGED[@]} -gt 0 ]; then
     first="${STAGED[0]}"
     echo "    NOVA_URL=file://${DIST_DIR}/nova-${first}.tar.gz \\"

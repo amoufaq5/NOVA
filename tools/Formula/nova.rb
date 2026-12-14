@@ -1,21 +1,30 @@
 # Homebrew formula for the Nova programming language.
 #
-# Tap & install:
-#   brew tap nova-lang/nova https://github.com/nova-lang/homebrew-nova
+# Tap & install (once the tap exists, see below):
+#   brew tap amoufaq5/nova https://github.com/amoufaq5/homebrew-nova
 #   brew install nova
+#
+# NOTE: the tap repository github.com/amoufaq5/homebrew-nova does not exist
+# yet; create it (with this file at Formula/nova.rb) before `brew tap`
+# can work. There are also no GitHub releases yet, so the URLs below 404
+# until the first tag (v0.1.0) is published by .github/workflows/release.yml.
 #
 # Or directly from this formula (for hacking):
 #   brew install --build-from-source ./tools/Formula/nova.rb
 #
 # Bumping the formula after a new release:
 #   1. Tag + push -> .github/workflows/release.yml builds the tarballs.
-#   2. brew bump-formula-pr nova \
-#        --url=https://github.com/nova-lang/nova/releases/download/vX.Y.Z/nova-macos-x86_64.tar.gz
-#      (auto-computes SHA256 + opens a PR against the tap repo).
+#   2. VERSION=X.Y.Z packaging/homebrew/bump-formula.sh
+#      downloads each release tarball, checks it against the release's
+#      SHA256SUMS, and writes the real `sha256` values into this file.
+#      The `sha256` values below are NOT hashes: they are
+#      FILLED_BY_BUMP_FORMULA_SH_* markers that the script replaces.
+#      They can never match a download, so `brew install` fails until
+#      they are replaced.
 #   3. Alternatively, manual flow:
 #        curl -sSLo /tmp/nova.tar.gz \
-#          https://github.com/nova-lang/nova/releases/download/vX.Y.Z/nova-macos-x86_64.tar.gz
-#        shasum -a 256 /tmp/nova.tar.gz
+#          https://github.com/amoufaq5/NOVA/releases/download/vX.Y.Z/nova-macos-x86_64.tar.gz
+#        shasum -a 256 /tmp/nova.tar.gz   # compare with the release's SHA256SUMS
 #      and update both `version` and `sha256` blocks below.
 #   4. Audit:    brew audit --strict --online tools/Formula/nova.rb
 #   5. Install:  brew install --build-from-source tools/Formula/nova.rb
@@ -25,7 +34,7 @@
 
 class Nova < Formula
   desc "Self-hosting Nova programming language compiler"
-  homepage "https://github.com/nova-lang/nova"
+  homepage "https://github.com/amoufaq5/NOVA"
   license "Apache-2.0"
   version "0.1.0"
 
@@ -35,26 +44,26 @@ class Nova < Formula
   # `on_arm` blocks below.
   on_macos do
     on_intel do
-      url "https://github.com/nova-lang/nova/releases/download/v0.1.0/nova-macos-x86_64.tar.gz"
-      sha256 "REPLACE_WITH_RELEASE_SHA256_MACOS_X86_64"
+      url "https://github.com/amoufaq5/NOVA/releases/download/v0.1.0/nova-macos-x86_64.tar.gz"
+      sha256 "FILLED_BY_BUMP_FORMULA_SH_MACOS_X86_64"
     end
     # Apple Silicon: shipped from v0.2.0 onward (depends on R10A
     # follow-up to add a darwin/arm64 cross target).
     # on_arm do
-    #   url "https://github.com/nova-lang/nova/releases/download/v0.1.0/nova-macos-arm64.tar.gz"
-    #   sha256 "REPLACE_WITH_RELEASE_SHA256_MACOS_ARM64"
+    #   url "https://github.com/amoufaq5/NOVA/releases/download/v0.1.0/nova-macos-arm64.tar.gz"
+    #   sha256 "FILLED_BY_BUMP_FORMULA_SH_MACOS_ARM64"
     # end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/nova-lang/nova/releases/download/v0.1.0/nova-linux-x86_64.tar.gz"
-      sha256 "REPLACE_WITH_RELEASE_SHA256_LINUX_X86_64"
+      url "https://github.com/amoufaq5/NOVA/releases/download/v0.1.0/nova-linux-x86_64.tar.gz"
+      sha256 "FILLED_BY_BUMP_FORMULA_SH_LINUX_X86_64"
     end
     # Linux arm64: shipped from v0.2.0 onward.
     # on_arm do
-    #   url "https://github.com/nova-lang/nova/releases/download/v0.1.0/nova-linux-arm64.tar.gz"
-    #   sha256 "REPLACE_WITH_RELEASE_SHA256_LINUX_ARM64"
+    #   url "https://github.com/amoufaq5/NOVA/releases/download/v0.1.0/nova-linux-arm64.tar.gz"
+    #   sha256 "FILLED_BY_BUMP_FORMULA_SH_LINUX_ARM64"
     # end
   end
 

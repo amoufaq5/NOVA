@@ -60,11 +60,22 @@ The language is **fully self-hosting**: the Nova compiler is written in Nova and
 
 **Added in an earlier milestone (formerly labelled "v4.2"):** IEEE 754 double-precision float utilities (classification, rounding, formatting, parsing, statistics), syscall-based FFI without libc (ELF parser, SYSV hash lookup, raw socket wrappers), ARM64/AArch64 code generation pass (register mapping, NEON SIMD, syscall translation), file-backed persistent allocator (mmap MAP_SHARED, checksummed header, survives arena resets), hash-accelerated O(1) function lookup in codegen, and tensor performance benchmarks.
 
-**Added in an earlier milestone (formerly labelled "v4.1"):** Bayesian belief system (Beta distribution replacing flat 0-100 confidence), goal engine with four drive generators (curiosity, social, task, homeostasis), safety/audit layer with permission tiers and reversibility classification, imagination subsystem (world model, forward simulation, counterfactual reasoning, dream recombination), concept hierarchy with property inheritance and taxonomic similarity, schema system for entity type validation, multi-vector embeddings for rich semantic representation, OCEAN personality vectors and constitutional rules in the soul, multi-loop agent architecture replacing the sequential pipeline, and structural analogy via Jaccard similarity replacing substring matching.
+**Added in an earlier milestone (formerly labelled "v4.1"; these libraries are now archived, see [ARCHIVE.md](ARCHIVE.md)):** Bayesian belief system (Beta distribution replacing flat 0-100 confidence), goal engine with four drive generators (curiosity, social, task, homeostasis), safety/audit layer with permission tiers and reversibility classification, imagination subsystem (world model, forward simulation, counterfactual reasoning, dream recombination), concept hierarchy with property inheritance and taxonomic similarity, schema system for entity type validation, multi-vector embeddings for rich semantic representation, OCEAN personality vectors and constitutional rules in the soul, multi-loop agent architecture replacing the sequential pipeline, and structural analogy via Jaccard similarity replacing substring matching.
 
 At its foundation, Nova is a practical systems language with structs, enums, lambdas, coroutines, pattern matching, try/catch/finally, 270+ built-in functions, and an arena allocator for deterministic memory management. You can write a TCP server with raw syscalls, parse JSON, manage processes, or do bitwise manipulation -- all without any external dependency.
 
 What sets Nova apart is its first-class support for cognitive computing. Where other languages treat AI as a library concern, Nova builds it into the language itself:
+
+> **Archived (audit F-11, 2026-12-14):** the Moment-Signal Computing (MSC) runtime
+> libraries `src/core/`, `src/mind/`, `src/agent/` and `src/cognitive/` (moments, signals,
+> nodes, channels, souls, systems, beliefs, goals, safety, imagination, concepts,
+> knowledge graphs, the five mind systems, the agent, cognitive LLM, RAG, HDC/SDR,
+> active inference, ...) were removed from the main line; see [ARCHIVE.md](ARCHIVE.md)
+> for how to restore them. The compiler still parses `mind` / `soul` / `system` / `path`
+> blocks and the flow operators, but they lower to calls into those libraries
+> (`node_new`, `soul_new`, `channel_*`, `scheduler_*`, ...), so a program that uses them
+> does not build unless the archived files are restored.
+
 
 - **Moments** capture structured experiences -- what happened, who was involved, what was felt, and what the consequences were.
 - **Signals** carry moments between processing nodes with typed routing, priority, and trace metadata. Streaming signals enable lazy, incremental processing via `signal_stream_new()` and `stream_pipe()`.
@@ -73,16 +84,9 @@ What sets Nova apart is its first-class support for cognitive computing. Where o
 - **Mind declarations** wire an entire cognitive architecture in a single declarative block.
 - **Soul declarations** define first-class identity and behavior constructs -- purpose, values, drives, and feelings -- giving each agent a persistent personality.
 - **System declarations** compose multiple minds, bridges between them, and a soul into a unified multi-mind agent.
-- **Knowledge persistence** provides file-based key-value stores and knowledge graphs for long-term memory across sessions.
-- **Concept hierarchy** with `is_a` inheritance, property propagation, taxonomic similarity, schemas for entity type validation, and multi-vector embeddings for rich multi-faceted semantic representation.
-- **Bayesian belief system** using Beta distributions (alpha/beta pseudocounts) for probabilistic belief representation, with evidence accumulation, decay with prior floors, conflict detection, and confidence conversion.
-- **Goal engine** with priority-sorted goals, hierarchical subgoals, four drive generators (curiosity, social, task, homeostasis), and goal-reasoning integration.
-- **Safety/audit layer** with three permission tiers (observe, respond, full), reversibility classification, circular-buffer decision logging, one-shot override mechanism, content filtering, and rate limiting.
-- **Imagination subsystem** with a world model (entities, relations, causal patterns), forward simulation, consequence prediction, counterfactual reasoning, dream recombination, and scenario planning.
+- **Knowledge persistence** provides file-based key-value stores for long-term memory across sessions.
 - **Security primitives** include SHA-256 hashing, input validation, secure memory allocation, and rate limiting.
 - **SIMD-accelerated tensor math** provides SSE2-vectorized dot product, element-wise operations, and tiled matrix multiplication.
-- **Cognitive LLM pipeline** (`src/agent/cognitive_llm.nova`) annotates text with confidence and keeps an episodic history; it has no model backend (the llama.cpp bridge was removed, audit F-33).
-- **Competitive RAG embeddings** use BM25-scored character n-grams with cognitive dimensions (emotion, recency, reasoning depth) for retrieval that captures subword similarity and episodic context.
 - **Foreign Function Interface** enables calling into shared libraries (`.so`/`.dylib`) with full ABI support.
 
 The result is a language where you can write a TCP server with raw syscalls on one line and declare a reasoning pipeline with memory enrichment on the next -- all compiling to the same native binary. Nova targets Linux, macOS, WebAssembly (WASI), and Windows.
@@ -100,7 +104,7 @@ make
 # Compile and run a program
 make run FILE=examples/hello.nova
 
-# Run all 170 tests (164 pass, 6 skip — see tests/run_tests.sh)
+# Run all 176 tests (144 pass, 7 skip; the 25 failures are listed in tests/known_failures.txt)
 make test-all
 
 # Verify self-hosting (stage2.s == stage3.s)
@@ -115,11 +119,12 @@ make stats
 
 ### Installing a release build
 
-Pre-built packages are attached to every tagged release on GitHub:
+Pre-built packages are attached to every tagged release of [amoufaq5/NOVA](https://github.com/amoufaq5/NOVA/releases) (none published yet):
 
 ```bash
-# Linux one-liner (any distro)
-curl -sSL https://raw.githubusercontent.com/nova-lang/nova/main/tools/install.sh | sh
+# Linux one-liner (any distro); verifies the tarball against the
+# release's SHA256SUMS before installing
+curl -sSL https://raw.githubusercontent.com/amoufaq5/NOVA/claude/nova-language-design-dZn3q/tools/install.sh | sh
 
 # Debian / Ubuntu
 sudo apt install ./nova_0.1.0_amd64.deb
@@ -127,7 +132,7 @@ sudo apt install ./nova_0.1.0_amd64.deb
 # macOS
 sudo installer -pkg nova-0.1.0.pkg -target /
 # or
-brew tap nova-lang/nova && brew install nova
+brew tap amoufaq5/nova && brew install nova   # tap repo amoufaq5/homebrew-nova not created yet
 
 # Windows
 msiexec /i nova-0.1.0.msi /quiet
@@ -152,25 +157,18 @@ There is no implicit entry point. Execution begins at the first top-level statem
 
 ### Cognitive Architecture (Moment-Signal Computing)
 
+> **Archived (audit F-11):** the runtime libraries behind this section (`src/core/`, `src/mind/`, `src/agent/`, `src/cognitive/`) were removed from the main line; see [ARCHIVE.md](ARCHIVE.md). The compiler still parses this syntax, but it lowers to calls into those libraries, so programs using it do not build unless they are restored.
+
+What remains in the compiler is the syntax:
+
 - **Moment literals** -- structured experience records with entities, emotions, and consequences
-- **Signal types** -- event, question, command, request, response, correction, reflection
-- **Streaming signals** -- lazy, incremental signal processing via `signal_stream_new()`, `signal_stream_next()`, and `stream_pipe()`
-- **6 cognitive node types** -- perceiver, knower, rememberer, reasoner, feeler, actor
-- **Dynamic node scaling** -- `node_pool_new()` with auto-scaling when queue depth exceeds thresholds
 - **7 flow operators** -- `~>` forward, `<~` backward, `=>>` broadcast, `<<~` memory enrichment, `~~>` tentative, `<=>` resonance, `|~>` filtered
 - **Mind declarations** -- `mind Nova { nodes { ... } channels { ... } }` for declarative cognitive architecture
-- **Soul declarations** -- first-class identity/behavior construct with identity, values, drives, and feelings sections
+- **Soul declarations** -- identity, values, drives, and feelings sections
 - **System declarations** -- multi-mind composition with bridges and soul binding: `system FullAgent { minds { ... } bridges { ... } soul: Aurora }`
-- **Signal scheduler** -- priority-based dispatch with batching for cache-friendly processing
 - **Path declarations** -- named signal processing pipelines with enrichment stages
-- **5 mind systems** -- academic learning, experiential learning, emotion modeling, memory, reasoning
-- **Bayesian beliefs** -- Beta distribution (α, β) pseudocounts with evidence accumulation, decay floors, and conflict detection
-- **Goal engine** -- priority-sorted goals, hierarchical subgoals, four drive generators (curiosity, social, task, homeostasis)
-- **Safety layer** -- permission tiers (observe/respond/full), reversibility classification, decision logging, override mechanism
-- **Imagination** -- world model with causal patterns, forward simulation, consequence prediction, counterfactual reasoning, dream recombination
-- **Concept hierarchy** -- `is_a` inheritance with property propagation, taxonomic similarity, schemas, multi-vector embeddings
-- **Multi-loop agent** -- concurrent perception/memory/reasoning/emotion/action/goal loops with signal queues
-- **Structural analogy** -- Jaccard similarity on content words with word-pair order bonus, replacing substring matching
+
+The signal scheduler (`src/runtime/scheduler.nova`) and node pools (`src/runtime/node_pool.nova`) remain in the runtime, but the scheduler calls into the archived node/signal/channel code.
 
 ### SIMD & Tensor Math
 
@@ -184,13 +182,6 @@ There is no implicit entry point. Execution begins at the first top-level statem
 - **BM25-scored character n-grams** -- subword tokenization captures morphological similarity ("running"/"runner" share "run")
 - **Cognitive embeddings** -- `embedding_cognitive` augments base vectors with emotion (valence/arousal/dominance), episodic (recency/frequency), and reasoning depth dimensions
 - **Document indexing** -- `embedding_add_document` builds vocabulary and IDF statistics incrementally
-
-### Cognitive LLM Pipeline
-
-- **Confidence-annotated generation** -- `cognitive_generate` estimates certainty/uncertainty from text markers and returns `conf_new` results
-- **Episodic chat** -- `cognitive_chat` retrieves similar past interactions as context, self-corrects when confidence is below threshold
-- **Cognitive text embedding** -- `cognitive_embed_text` produces hash-based 64-dimensional embeddings with SIMD-accelerated normalization
-- **Interaction history** -- stores prompt/response/confidence triples with configurable max history
 
 ### IEEE 754 Float Utilities
 
@@ -213,7 +204,6 @@ There is no implicit entry point. Execution begins at the first top-level statem
 - **File-based key-value store** -- `db_open`, `db_put`, `db_get`, `db_prefix`, `db_close` for persistent storage across sessions
 - **Persistent allocator** -- `persistent_open`, `persistent_alloc`, `persistent_free`, `persistent_sync`, `persistent_close` for file-backed memory pools using mmap(MAP_SHARED) that survive arena resets with checksummed headers
 - **Embeddings** -- integer vectors for semantic similarity: `embed_new`, `embed_set`, `embed_cosine`, `embed_distance`
-- **Knowledge graphs** -- entity-relation graphs with nearest-neighbor lookup: `kg_new`, `kg_add_entity`, `kg_add_relation`, `kg_nearest`
 
 ### Security
 
@@ -337,6 +327,10 @@ There is no implicit entry point. Execution begins at the first top-level statem
   tree-sitter contributor manifest + LSP/DAP wiring
 
 ## Moment-Signal Computing
+
+> **Archived (audit F-11):** the runtime libraries behind this section (`src/core/`, `src/mind/`, `src/agent/`, `src/cognitive/`) were removed from the main line; see [ARCHIVE.md](ARCHIVE.md). The compiler still parses this syntax, but it lowers to calls into those libraries, so programs using it do not build unless they are restored.
+
+The rest of this section describes the design as it was with those libraries in place.
 
 Nova's cognitive architecture is built on three primitives:
 
@@ -565,89 +559,6 @@ fn main() {
 main()
 ```
 
-### Cognitive Architecture with Mind Declaration
-
-```nova
-import "../src/core/moment.nova"
-import "../src/core/signal.nova"
-import "../src/core/node.nova"
-import "../src/core/channel.nova"
-import "../src/core/path.nova"
-import "../src/runtime/scheduler.nova"
-
-mind Nova {
-    nodes {
-        Sense: perceiver
-        Store: knower
-        Memory: rememberer
-        Think: reasoner
-        Heart: feeler
-        Output: actor
-    }
-    channels {
-        perception: Sense =>> [Store, Memory, Think, Heart]
-        reasoning: Think ~> Output
-        emotion: Heart ~> Think
-    }
-}
-
-fn main() {
-    // Configure cognitive nodes
-    perceiver_add_template(Nova_Sense, "greeting", ["hello", "hi", "hey"], 80)
-    perceiver_add_template(Nova_Sense, "question", ["what", "why", "how"], 70)
-    knower_add_concept(Nova_Store, "greetings", "social protocol")
-    reasoner_add_rule(Nova_Think, "hello", "greeting detected")
-    reasoner_add_case(Nova_Think, "greeting", "respond warmly")
-    feeler_set_emotion(Nova_Heart, 60, 40, 50)
-    actor_add_habit(Nova_Output, "action taken", "respond", 60)
-
-    // Create a moment and emit it as a signal
-    let alice = entity_new("Alice", "visitor")
-    let cons = consequence_new(CTYPE_EXPECTATION, "conversation", 80)
-    let m = moment_new("hello there!", alice, 75, 55, cons, 80)
-    let sig = signal_event(m, "external", "Sense")
-
-    // Run the cognitive cycle
-    scheduler_emit(sig)
-    scheduler_run()
-
-    print("Processed: ")
-    print_int(scheduler_total_processed())
-    println(" signals")
-    print("Cycles: ")
-    print_int(scheduler_cycle_count())
-    println("")
-}
-
-main()
-```
-
-### Signal Flow Operators
-
-```nova
-// Create cognitive nodes
-let perceiver = node_new("Perceiver", NTYPE_PERCEIVER)
-let reasoner = node_new("Reasoner", NTYPE_REASONER)
-let feeler = node_new("Feeler", NTYPE_FEELER)
-let actor = node_new("Actor", NTYPE_ACTOR)
-
-// Forward flow: signal passes through a chain
-let result = sig ~> perceiver ~> reasoner
-
-// Broadcast: one signal to many nodes
-let count = sig =>> [reasoner, feeler, actor]
-
-// Filtered flow: only high-salience signals pass
-node_set_config(perceiver, "threshold", 50)
-let filtered = sig |~> perceiver  // passes only if salience > 50
-
-// Tentative flow: speculative, reduced priority
-let tentative = sig ~~> feeler
-
-// Backward flow: reflection
-let reflection = sig <~ reasoner
-```
-
 ### Sieve of Eratosthenes
 
 ```nova
@@ -695,26 +606,6 @@ src/compiler/              Self-hosting compiler in Nova            16,467 lines
   ast.nova                   AST node definitions                     582 lines
   codegen.nova               Code generation + runtime stubs       10,799 lines
   compiler.nova              Entry point, CLI, import resolution      547 lines
-src/core/                  Cognitive architecture types              5,306 lines
-  moment.nova                Experience records, entities, emotions
-  signal.nova                Typed message passing with priority
-  node.nova                  6 cognitive processor types
-  channel.nova               Signal routing between nodes
-  path.nova                  Named processing pipelines
-  similarity.nova            Similarity computation for matching
-  soul.nova                  Identity, values, drives, feelings, personality, constitution
-  system.nova                Multi-mind composition with bridges
-  belief.nova                Bayesian belief system (Beta distribution)
-  goal.nova                  Goal engine with drive generators
-  safety.nova                Safety/audit layer with permission tiers
-  imagination.nova           World model, forward sim, counterfactual, dreams
-  concept.nova               Concept hierarchy, schemas, multi-vector embeddings
-src/mind/                  Mind systems                              2,800 lines
-  academic.nova              Knowledge from axioms and rules
-  experiential.nova          Learning from lived moments
-  emotion.nova               Emotional state modeling
-  memory.nova                Episodic memory store and recall
-  reasoning.nova             Rule-based and case-based reasoning
 src/runtime/               Runtime library                          7,717 lines
   syscall.nova               Raw Linux/Windows syscall wrappers
   alloc.nova                 Arena allocator (mmap-backed bump alloc)
@@ -725,14 +616,13 @@ src/runtime/               Runtime library                          7,717 lines
   set.nova                   Set data structure
   math.nova                  Math functions
   json.nova                  JSON parsing and serialization
-  scheduler.nova             Signal dispatch with batching
+  scheduler.nova             Signal dispatch with batching (needs archived src/core)
   coroutine.nova             Coroutine runtime
   chan.nova                   Channels for coroutine communication
   taskpool.nova              Concurrent task pools
   path.nova                  File path utilities
   db.nova                    File-based key-value store
   embed.nova                 Integer vector embeddings
-  knowledge.nova             Knowledge graph with nearest-neighbor
   crypto.nova                SHA-256 hashing and verification
   validate.nova              Input sanitization and range checking
   secure_mem.nova            Secure memory (zeroed on free)
@@ -744,17 +634,12 @@ src/runtime/               Runtime library                          7,717 lines
   confidence.nova            Confidence-annotated values
   ffi.nova                   Foreign function interface
   csv.nova                   CSV parsing
-src/agent/                 Agent systems                             2,151 lines
-  agent.nova                 Multi-loop cognitive agent         952 lines
-  cognitive_llm.nova         Cognitive LLM pipeline             331 lines
-  rag.nova                   RAG retrieval pipeline                    589 lines
-  preprocess.nova            Corpus ingestion and canonicalization
 src/pkg/pkg.nova           Package manager                            487 lines
 examples/                  31 example programs                       3,125 lines
 tests/                     164 test programs                        10,416 lines
 ```
 
-**Total: ~68,000 lines of Nova + ~239,000 lines of generated seed assembly.**
+**Total: ~68,000 lines of Nova + ~239,000 lines of generated seed assembly** (figures predate the F-11 archival, which removed ~15,300 lines of library code plus their tests and examples; see [ARCHIVE.md](ARCHIVE.md)).
 
 ## How It Works
 
@@ -809,10 +694,9 @@ That's it. No C compiler. No package manager. No downloads.
 ```bash
 make                # Build bin/nova
 make self-host      # Verify self-hosting (stage2.s == stage3.s)
-make test-all       # Run all 170 tests (164 pass, 6 skip)
+make test-all       # Run all 176 tests (144 pass, 25 known failures, 7 skip)
 make run FILE=path  # Compile and run a .nova file
 make examples       # Build and run all 29 examples
-make agent          # Run the cognitive agent
 make cross-macos    # Generate macOS x86-64 assembly
 make cross-windows  # Generate Windows x86-64 PE32+ executable
 make smoke-winarm64 # Generate Windows ARM64 PE32+ binaries (hello + secure_random)
@@ -912,35 +796,13 @@ make smoke-wasi-preopens
 ### Memory
 `store64` `load64` `store8` `load8` `memcpy_raw`
 
-### Soul
-`soul_new` `soul_feel` `soul_drive_level` `soul_bias` `soul_tick` `soul_preprocess` `soul_set_personality` `soul_get_personality` `soul_add_constitution` `soul_check_constitution` `soul_add_theme` `soul_dominant_theme` `soul_add_loyalty` `soul_loyalty_level`
-
-### Belief
-`belief_new` `belief_mean` `belief_variance` `belief_strength` `belief_update_positive` `belief_update_negative` `belief_decay` `belief_combine` `belief_conflict` `belief_to_confidence` `confidence_to_belief`
-
-### Goal Engine
-`goal_new` `goal_engine_init` `goal_engine_add` `goal_engine_tick` `goal_engine_top` `goal_engine_complete` `goal_engine_active_count` `goal_influences_reasoning` `drive_curiosity` `drive_social` `drive_task` `drive_homeostasis`
-
-### Safety
-`safety_init` `safety_set_permission` `safety_check` `safety_classify_action` `safety_log_decision` `safety_log_count` `safety_log_recent` `safety_request_override` `safety_grant_override` `safety_has_override` `safety_check_content`
-
-### Imagination
-`imagination_init` `world_model_add_entity` `world_model_set_relation` `world_model_entities` `imagine_action` `imagine_consequence` `imagine_counterfactual` `imagine_dream` `imagine_scenarios` `imagine_best_scenario`
-
-### Concepts
-`concept_init` `concept_new` `concept_find` `concept_set_property` `concept_get_inherited` `concept_is_a` `concept_children` `concept_descendants` `concept_common_ancestor` `concept_taxonomic_similarity` `schema_new` `schema_add_required` `schema_add_optional` `schema_validate` `schema_instantiate` `multi_embed_new` `multi_embed_add_facet` `multi_embed_similarity` `multi_embed_blended_similarity`
-
-### Preprocessing
-`preprocess_init` `preprocess_canonicalize` `preprocess_split_sentences` `preprocess_extract_keywords` `preprocess_ingest_text` `preprocess_ingest_file` `preprocess_deduplicate` `preprocess_consolidate` `preprocess_batch`
+(The soul, belief, goal, safety, imagination, concept, preprocessing, knowledge-graph, cognitive-LLM, signal-stream and multi-mind functions went with the archived MSC libraries; see [ARCHIVE.md](ARCHIVE.md).)
 
 ### Database
 `db_open` `db_put` `db_get` `db_prefix` `db_close`
 
 ### Embeddings
 `embed_new` `embed_set` `embed_get` `embed_cosine` `embed_distance`
-
-### Knowledge Graph
-`kg_new` `kg_add_entity` `kg_add_relation` `kg_nearest`
 
 ### Security
 `sha256` `sha256_verify` `sanitize` `validate_range` `secure_alloc` `secure_free`
@@ -1116,20 +978,11 @@ pattern vs scalar oracle).
 ### Embedding
 `embedding_init` `embedding_encode` `embedding_similarity` `embedding_add_document` `embedding_cognitive` `embedding_vocab_size` `embedding_doc_count`
 
-### Cognitive LLM
-`cognitive_llm_init` `cognitive_generate` `cognitive_evaluate` `cognitive_chat` `cognitive_embed_text` `cognitive_history_count` `cognitive_clear_history`
-
 ### FFI
 `ffi_open` `ffi_sym` `ffi_call` `ffi_call2` `ffi_call3` `ffi_close`
 
 ### Confidence
 `conf_new` `conf_value` `conf_level` `conf_is_uncertain` `conf_is_confident`
-
-### Streams
-`signal_stream_new` `signal_stream_next` `stream_pipe`
-
-### Multi-Mind System
-`system_new` `system_add_mind` `system_resolve_node` `system_spawn_mind` `system_describe`
 
 ### Debug
 `assert` `type_of` `debug_print`
@@ -1176,9 +1029,9 @@ To get started:
 1. Read the code -- start with `src/compiler/compiler.nova` (entry point, 547 lines) and work outward
 2. Make your changes
 3. Run `make self-host` to verify the compiler can still compile itself
-4. Run `make test-all` to check for regressions (164 of 170 tests should pass, 6 skip)
+4. Run `make test` to check for regressions (fails on any failure not in tests/known_failures.txt)
 
-The cognitive architecture lives in `src/core/` (types, soul, system) and `src/mind/` (systems). The runtime is in `src/runtime/`. The agent systems (cognitive LLM, RAG) are in `src/agent/`. The 31 examples in `examples/` demonstrate most language features.
+The runtime is in `src/runtime/`. The cognitive architecture libraries (`src/core/`, `src/mind/`, `src/agent/`, `src/cognitive/`) were archived (audit F-11); [ARCHIVE.md](ARCHIVE.md) lists them and how to restore them. The examples in `examples/` demonstrate most language features.
 
 ## License
 
