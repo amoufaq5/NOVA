@@ -1,7 +1,9 @@
 #!/bin/bash
-# M9 Self-Hosting & Full-System Verification Test
-# Part A: Proves that the Nova compiler can compile itself to a fixpoint.
-# Part B: Compiles the full cognitive system into a native binary and runs it.
+# M9 Self-Hosting Verification Test
+# Proves that the Nova compiler can compile itself to a fixpoint.
+# (Parts B and C, which built the cognitive system and agent from
+# src/core, src/mind and src/agent, were removed with those libraries;
+# see ARCHIVE.md, audit F-11.)
 
 set -e
 
@@ -10,7 +12,7 @@ STAGE2_ASM="/tmp/m9_stage2.s"
 STAGE3_ASM="/tmp/m9_stage3.s"
 
 echo "============================================================"
-echo "  M9: Self-Hosting & Full-System Verification"
+echo "  M9: Self-Hosting Verification"
 echo "============================================================"
 echo ""
 
@@ -62,99 +64,13 @@ else
     exit 1
 fi
 
-# ---- Part B: Full Cognitive System ----
-
-echo "=== Part B: Full Cognitive System ==="
-echo ""
-
-FULL_SYSTEM="/tmp/nova_full_system_m9.nova"
-FULL_ASM="/tmp/m9_full.s"
-
-echo "Step 5: Bundling full cognitive system..."
-cat src/core/moment.nova \
-    src/core/signal.nova \
-    src/core/similarity.nova \
-    src/core/node.nova \
-    src/core/channel.nova \
-    src/core/path.nova \
-    src/mind/academic.nova \
-    src/mind/experiential.nova \
-    src/mind/emotion.nova \
-    src/mind/memory.nova \
-    src/mind/reasoning.nova \
-    tests/test_m9_fullsystem.nova \
-    > "$FULL_SYSTEM"
-FULL_LINES=$(wc -l < "$FULL_SYSTEM")
-echo "  Full system source: $FULL_LINES lines"
-
-echo "Step 6: Compiling full system with bin/nova..."
-./bin/nova "$FULL_SYSTEM" -o "$FULL_ASM"
-as -o /tmp/m9_full.o "$FULL_ASM"
-ld -o /tmp/m9_full /tmp/m9_full.o
-echo "  Full system binary built."
-
-echo "Step 7: Running full cognitive system..."
-echo ""
-OUTPUT=$(/tmp/m9_full 2>&1)
-echo "$OUTPUT"
-
-if echo "$OUTPUT" | grep -q "M9 full system verification PASSED"; then
-    echo ""
-    echo "FULL SYSTEM VERIFIED."
-    echo ""
-else
-    echo ""
-    echo "FULL SYSTEM FAILED."
-    echo "=== M9 FAILED (Part B) ==="
-    exit 1
-fi
-
-# ---- Part C: Agent Compilation ----
-
-echo "=== Part C: Agent Binary ==="
-echo ""
-
-AGENT_SRC="/tmp/nova_agent_m9.nova"
-AGENT_ASM="/tmp/m9_agent.s"
-
-echo "Step 8: Bundling cognitive agent..."
-cat src/core/moment.nova \
-    src/core/signal.nova \
-    src/core/similarity.nova \
-    src/core/node.nova \
-    src/core/channel.nova \
-    src/core/path.nova \
-    src/mind/academic.nova \
-    src/mind/experiential.nova \
-    src/mind/emotion.nova \
-    src/mind/memory.nova \
-    src/mind/reasoning.nova \
-    src/agent/agent.nova \
-    > "$AGENT_SRC"
-AGENT_LINES=$(wc -l < "$AGENT_SRC")
-echo "  Agent source: $AGENT_LINES lines"
-
-echo "Step 9: Compiling agent with bin/nova..."
-./bin/nova "$AGENT_SRC" -o "$AGENT_ASM"
-as -o /tmp/m9_agent.o "$AGENT_ASM"
-ld -o /tmp/m9_agent /tmp/m9_agent.o
-AGENT_SIZE=$(wc -c < /tmp/m9_agent)
-echo "  Agent binary built: $AGENT_SIZE bytes."
-echo ""
-echo "AGENT COMPILATION VERIFIED."
-echo ""
-
 # ---- Summary ----
 
 echo "============================================================"
 echo "  M9 Results"
 echo "============================================================"
 echo "  Compiler self-hosting:  PASS (fixpoint verified)"
-echo "  Full cognitive system:  PASS (all subsystems functional)"
-echo "  Agent compilation:      PASS ($AGENT_SIZE byte binary)"
 echo "  Compiler source:        $LINES lines"
-echo "  Full system source:     $FULL_LINES lines"
-echo "  Agent source:           $AGENT_LINES lines"
 echo "============================================================"
 echo ""
 echo "=== M9 PASSED ==="

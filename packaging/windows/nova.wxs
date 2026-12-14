@@ -126,8 +126,8 @@
             <ComponentRef Id="NovaStartMenu"/>
         </Feature>
 
-        <Property Id="ARPHELPLINK" Value="https://github.com/nova-lang/nova"/>
-        <Property Id="ARPURLINFOABOUT" Value="https://github.com/nova-lang/nova"/>
+        <Property Id="ARPHELPLINK" Value="https://github.com/amoufaq5/NOVA/issues"/>
+        <Property Id="ARPURLINFOABOUT" Value="https://github.com/amoufaq5/NOVA"/>
         <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR"/>
         <UIRef Id="WixUI_InstallDir"/>
         <UIRef Id="WixUI_ErrorProgressText"/>

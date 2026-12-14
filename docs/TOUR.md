@@ -62,8 +62,9 @@ mind Agent {
 }
 ```
 
-Signals flow between nodes with **flow operators** (see
-[`examples/flow_operators.nova`](../examples/flow_operators.nova)):
+Signals flow between nodes with **flow operators** (the
+`examples/flow_operators.nova` demo and the node/signal runtime it used were
+archived in audit F-11, see [ARCHIVE.md](../ARCHIVE.md)):
 
 ```nova
 let result = sig ~> perceiver ~> reasoner   -- ~>  forward flow
@@ -83,13 +84,11 @@ The seven operators are `~>` (forward), `<~` (backward), `=>>`
 |----------------|---------------------------------------------------------------------|
 | `src/compiler` | The NOVA compiler in NOVA: lexer, parser, AST, codegen (x86-64 / ARM64 / WASM). |
 | `src/runtime`  | Runtime: syscalls, arena allocator, strings, I/O, scheduler, SIMD, tensor, FFI.        |
-| `src/core`     | Core cognitive types: moment, signal, node, channel, path, soul, system, belief, goal. |
-| `src/mind`     | Mind systems: academic/experiential learning, emotion, memory, reasoning.              |
-| `src/agent`    | Cognitive agent, multi-loop pipeline, RAG, LLM preprocessing.                          |
 | `src/stdlib`   | Standard library: list combinators, float utilities, strings.                          |
 
-(See also `src/cognitive`, `src/pkg` (package manager), and
-`src/tooling`.)
+(See also `src/pkg` (package manager) and `src/tooling`. The cognitive
+libraries `src/core`, `src/mind`, `src/agent` and `src/cognitive` were
+archived in audit F-11; see [ARCHIVE.md](../ARCHIVE.md).)
 
 ## Next steps
 

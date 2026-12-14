@@ -1,6 +1,6 @@
 # nova-lsp
 
-Language Server Protocol implementation for [Nova](https://github.com/nova-lang/nova).
+Language Server Protocol implementation for [Nova](https://github.com/amoufaq5/NOVA).
 Pure Python, standard-library only — no `pip` dependencies beyond setuptools
 for the install hook.
 

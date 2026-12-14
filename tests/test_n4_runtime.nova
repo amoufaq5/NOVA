@@ -12,11 +12,8 @@ import "std/alloc"
 import "std/string"
 import "std/io"
 import "std/persistent_alloc"
-import "../src/core/safety.nova"
-
-fn _n4_safety() {
-    assert(safety_sanitize_output("hi there") == "hi there", "sanitize keeps printable text")
-}
+// (The safety_sanitize_output check went with src/core/safety.nova, archived
+// in ARCHIVE.md, audit F-11.)
 
 fn _n4_char_code() {
     assert(char_code("h") == 104, "char_code h")
@@ -66,7 +63,6 @@ fn _n4_heaps() {
 }
 
 _n4_char_code()
-_n4_safety()
 _n4_persist()
 _n4_heaps()
 println("PASS")

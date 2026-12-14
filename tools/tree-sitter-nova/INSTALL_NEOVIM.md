@@ -16,10 +16,10 @@ parser_config.nova = {
     -- Either a local path:
     url = "~/code/nova/tools/tree-sitter-nova",
     -- or a remote git URL once the grammar is published:
-    -- url = "https://github.com/nova-lang/nova",
+    -- url = "https://github.com/amoufaq5/NOVA",
     -- location = "tools/tree-sitter-nova",
     files = { "src/parser.c" },
-    branch = "main",
+    branch = "claude/nova-language-design-dZn3q",  -- default branch of amoufaq5/NOVA
     generate_requires_npm = false,
     requires_generate_from_grammar = true,
   },

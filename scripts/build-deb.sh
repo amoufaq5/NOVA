@@ -16,6 +16,10 @@
 # The package metadata is sourced from packaging/debian/{control,
 # changelog, copyright, postinst}. The version comes from VERSION.
 #
+# The Maintainer / changelog address (noreply@users.noreply.github.com) is
+# a non-delivering placeholder: those fields need an RFC 5322 address and
+# the project has no mailbox. Contact: https://github.com/amoufaq5/NOVA/issues
+#
 # Exit codes:
 #   0 = success
 #   2 = pre-flight failure (missing dpkg-deb, missing bin/nova)

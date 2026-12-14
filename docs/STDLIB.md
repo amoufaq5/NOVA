@@ -1,86 +1,15 @@
 # Nova Standard Library Reference — N12–N29
 
 Cognitive, runtime, and tooling modules added in v3.0. All modules are
-available via `import "std/<name>"`. Values use scale-1000 fixed-point
+available via `import "std/<name>"`.
+
+The cognitive modules N12 (associative), N13 (hdc), N14 (sdr), N15
+(active_inference), N19 (resonance), N20 (atom_lifecycle), N25
+(causal_library), N26 (predictive_coding), N27 (skill) and N28
+(self_model) lived in `src/cognitive/` and were archived with the other
+MSC libraries in audit F-11; `import "std/<name>"` for them now fails.
+See [ARCHIVE.md](../ARCHIVE.md) to restore them. Values use scale-1000 fixed-point
 (500 = 0.5, 1000 = 1.0) unless noted otherwise.
-
----
-
-## N12 — Associative Memory (`import "std/associative"`)
-
-Hopfield-network content-addressable memory. Stores patterns and recalls
-the nearest match from partial or noisy input.
-
-| Function | Description |
-|---|---|
-| `associative_new(capacity, dims)` | Create network with given capacity and vector dimensions |
-| `associative_store(net, pattern)` | Store a pattern (list of ints) |
-| `associative_recall(net, partial)` | Recall closest stored pattern |
-| `associative_energy(net, pattern)` | Compute Hopfield energy for a pattern |
-| `associative_nearest(net, query)` | Find nearest stored pattern index |
-| `associative_capacity_used(net)` | Number of stored patterns |
-| `associative_clear(net)` | Remove all stored patterns |
-
----
-
-## N13 — Hyperdimensional Computing (`import "std/hdc"`)
-
-Bipolar hyperdimensional vectors for symbolic AI. Operations preserve
-dimensionality and enable compositional representations.
-
-| Function | Description |
-|---|---|
-| `hdc_new(dims, seed)` | Create HDC context with dimension count and PRNG seed |
-| `hdc_random_vector(hdc)` | Generate random bipolar vector |
-| `hdc_bind(a, b)` | Element-wise XOR binding |
-| `hdc_unbind(a, b)` | Inverse binding (same as bind for bipolar) |
-| `hdc_bundle(vectors)` | Majority-vote bundling of a list of vectors |
-| `hdc_similarity(a, b)` | Cosine similarity (scale-1000) |
-| `hdc_permute(v)` | Circular shift by 1 position |
-| `hdc_dimensions(hdc)` | Get dimension count |
-
----
-
-## N14 — Sparse Distributed Representations (`import "std/sdr"`)
-
-SDRs using sorted active-index lists. Supports encoding, overlap
-computation, and set operations.
-
-| Function | Description |
-|---|---|
-| `sdr_new(dims, sparsity)` | Create SDR with given total dimensions and target sparsity |
-| `sdr_set(sdr, indices)` | Set active indices (sorted list) |
-| `sdr_get_active(sdr)` | Get list of active indices |
-| `sdr_active_count(sdr)` | Number of active bits |
-| `sdr_overlap(a, b)` | Count of shared active indices |
-| `sdr_union(a, b)` | Union of active indices |
-| `sdr_intersection(a, b)` | Intersection of active indices |
-| `sdr_subsample(sdr, fraction)` | Randomly subsample active indices |
-| `sdr_random(sdr, count)` | Activate `count` random indices |
-| `sdr_similarity(a, b)` | Overlap ratio (scale-1000) |
-| `sdr_encode_scalar(sdr, val, min, max)` | Encode scalar as SDR |
-| `sdr_describe(sdr)` | Print description |
-
----
-
-## N15 — Active Inference (`import "std/active_inference"`)
-
-Free-energy minimization using Beta distribution priors. Models
-belief updating and action selection under uncertainty.
-
-| Function | Description |
-|---|---|
-| `ai_new(num_states)` | Create model with given state count |
-| `ai_set_prior(model, state, alpha, beta)` | Set Beta prior for a state |
-| `ai_set_likelihood(model, state, obs, prob)` | Set observation likelihood |
-| `ai_observe(model, observation)` | Record an observation |
-| `ai_predict(model)` | Return predicted state (highest posterior) |
-| `ai_free_energy(model)` | Compute variational free energy |
-| `ai_select_action(model, num_actions)` | Select action minimizing expected free energy |
-| `ai_posterior(model)` | Get posterior distribution |
-| `ai_reset(model)` | Reset to priors |
-| `ai_state_count(model)` | Number of states |
-| `ai_describe(model)` | Print model summary |
 
 ---
 
@@ -154,58 +83,6 @@ Each slot holds `node_size` fields.
 
 ---
 
-## N19 — Resonance Kernel (`import "std/resonance"`)
-
-Similarity-based pattern matching with preference vectors and
-configurable activation functions.
-
-| Function | Description |
-|---|---|
-| `resonance_new(type_count, pattern_dim)` | Create kernel |
-| `resonance_set_preference(k, type, pattern)` | Set preference vector for signal type |
-| `resonance_set_weight(k, type, weight)` | Set weight for signal type |
-| `resonance_set_activation(k, fn_id)` | Set activation: 0=identity, 1=relu |
-| `resonance_compute(k, signals)` | Compute activation from signal list |
-| `resonance_similarity(k, type, pattern)` | Cosine similarity with preference |
-| `resonance_update_preference(k, type, observed, rate)` | Move preference toward observed |
-| `resonance_reset(k)` | Clear preferences and history |
-| `resonance_history(k)` | Get activation history |
-| `resonance_describe(k)` | Print summary |
-
----
-
-## N20 — Atom Lifecycle (`import "std/atom_lifecycle"`)
-
-Birth/death mechanism for atoms based on co-activation recurrence
-and activity decay.
-
-### Birth Monitor
-
-| Function | Description |
-|---|---|
-| `birth_monitor_new(threshold)` | Create monitor (birth after `threshold` observations) |
-| `birth_observe(mon, pattern, timestamp)` | Record co-activation pattern |
-| `birth_pending_births(mon)` | Get patterns ready for promotion |
-| `birth_promote(mon, hash)` | Promote pattern to atom, returns atom ID |
-| `birth_pattern_count(mon)` | Number of tracked patterns |
-| `birth_clear(mon)` | Clear all patterns |
-
-### Death Monitor
-
-| Function | Description |
-|---|---|
-| `death_monitor_new(decay, threshold, ticks)` | Create monitor |
-| `death_register_atom(mon, atom_id)` | Register atom (initial activity 1000) |
-| `death_observe(mon, atom_id, activity)` | Update atom activity via EMA |
-| `death_tick(mon)` | Decay all atoms by decay rate |
-| `death_pending_deaths(mon)` | Get atoms below threshold for sustained ticks |
-| `death_release(mon, atom_id)` | Remove atom from monitor |
-| `death_atom_activity(mon, atom_id)` | Get current activity level |
-| `death_atom_count(mon)` | Number of monitored atoms |
-| `death_describe(mon)` | Print all atom states |
-
----
-
 ## N21 — Visualizer (`import "std/visualizer"`)
 
 Signal-flow logging with HTML/SVG export. Tracks nodes, synapses,
@@ -256,7 +133,9 @@ Snapshot-based debugger with rewind, replay, and trajectory comparison.
 ## N23 — KG Visualizer (`import "std/kg_visualizer"`)
 
 Knowledge graph browser with BFS subgraph extraction and export to
-HTML/SVG and DOT format. Requires `import "std/knowledge"`.
+HTML/SVG and DOT format. Requires `std/knowledge` (`src/core/knowledge.nova`),
+which was archived in audit F-11 ([ARCHIVE.md](../ARCHIVE.md)), so this
+module does not build until that file is restored.
 
 | Function | Description |
 |---|---|
@@ -300,114 +179,12 @@ Timing uses tick counts (call `prof_tick` each cycle).
 
 ---
 
-## N25 — Causal Library (`import "std/causal_library"`)
-
-1000+ causal patterns across 6 categories, generated from 50 seed
-patterns with 19 modifier variations each.
-
-Categories: physical, biological, social, computational, causal, domain.
-
-| Function | Description |
-|---|---|
-| `causal_lib_new()` | Create empty library |
-| `causal_lib_load(lib)` | Load all 1000+ patterns |
-| `causal_lib_count(lib)` | Total pattern count |
-| `causal_lib_get(lib, id)` | Get pattern by ID |
-| `causal_lib_search(lib, keyword)` | Search by keyword, returns matching IDs |
-| `causal_lib_search_category(lib, cat)` | Search by category |
-| `causal_lib_apply(lib, id, entity, ctx)` | Apply pattern, returns [effect, strength, applicable] |
-| `causal_lib_categories(lib)` | List all categories |
-| `causal_lib_describe(lib)` | Print summary with per-category counts |
-
-Pattern structure: `[TAG, id, category, precondition, action, effect, strength, keywords]`
-
----
-
-## N26 — Predictive Coding (`import "std/predictive_coding"`)
-
-Top-down prediction with bottom-up error propagation. Supports
-single layers and stacked hierarchies.
-
-### Layer
-
-| Function | Description |
-|---|---|
-| `pc_layer_new(in_dim, out_dim)` | Create layer |
-| `pc_predict(layer, input)` | Generate prediction from input |
-| `pc_compute_error(layer, pred, actual)` | Compute prediction error |
-| `pc_update_weights(layer, err, input, lr)` | Update weights to reduce error |
-| `pc_layer_input_dim(layer)` | Input dimension |
-| `pc_layer_output_dim(layer)` | Output dimension |
-
-### Stack
-
-| Function | Description |
-|---|---|
-| `pc_stack_new(dims)` | Create stack from dimension list (N dims → N-1 layers) |
-| `pc_stack_run(stack, obs)` | Forward pass, returns per-layer predictions |
-| `pc_stack_learn(stack, obs, lr)` | Learn from observation, returns total error |
-| `pc_stack_imagine(stack, top)` | Generate observation from top-level prediction |
-| `pc_stack_layer_count(stack)` | Number of layers |
-| `pc_stack_get_layer(stack, i)` | Get layer at index |
-
----
-
-## N27 — Skill (`import "std/skill"`)
-
-Procedural rules with triggers, actions, preconditions, and
-success/failure tracking.
-
-| Function | Description |
-|---|---|
-| `skill_new(name, description)` | Create skill |
-| `skill_add_trigger(s, trigger)` | Add trigger condition |
-| `skill_add_action(s, action)` | Add action step |
-| `skill_add_precondition(s, cond)` | Add precondition |
-| `skill_name(s)` / `skill_description(s)` | Get name/description |
-| `skill_triggers(s)` / `skill_actions(s)` / `skill_preconditions(s)` | Get lists |
-| `skill_record_outcome(s, success)` | Record attempt (1=success, 0=failure) |
-| `skill_success_rate(s)` | Success rate (scale-1000) |
-| `skill_attempt_count(s)` | Total attempts |
-| `skill_matches_trigger(s, input)` | Check if input matches any trigger |
-| `skill_check_preconditions(s, context)` | Check if all preconditions met |
-| `skill_enable(s)` / `skill_disable(s)` | Enable/disable |
-| `skill_is_active(s)` | Check if active |
-| `skill_reset_stats(s)` | Reset attempt counters |
-| `skill_describe(s)` | Print summary |
-
----
-
-## N28 — Self-Model (`import "std/self_model"`)
-
-Introspection API with emotion/focus/confidence tracking, goal
-management, and natural language self-description. Reads OCEAN
-personality values from a soul handle.
-
-| Function | Description |
-|---|---|
-| `sm_new(soul_handle, history_cap)` | Create self-model (pass 0 for no soul) |
-| `sm_update_state(sm, emotion, focus, confidence)` | Update current state |
-| `sm_add_goal(sm, goal)` | Add active goal |
-| `sm_remove_goal(sm, goal)` | Remove goal |
-| `sm_update_goals(sm, goals_list)` | Replace all goals |
-| `sm_current_emotion(sm)` | Get current emotion string |
-| `sm_current_focus(sm)` | Get current focus string |
-| `sm_current_confidence(sm)` | Get confidence (0–1000) |
-| `sm_active_goals(sm)` | Get goals list |
-| `sm_goal_count(sm)` | Number of active goals |
-| `sm_set_soul(sm, soul_handle)` | Attach soul handle |
-| `sm_describe(sm)` | Structured description as list |
-| `sm_describe_natural_language(sm)` | Natural language self-description |
-| `sm_history(sm, count)` | Recent state history entries |
-| `sm_emotion_trend(sm, count)` | Most frequent recent emotion |
-| `sm_confidence_trend(sm, count)` | Average recent confidence |
-
----
-
 ## N29 — Federation (`import "std/federation"`)
 
 Anonymous insight sharing between tenant instances. Local-only mode
-simulates federation within one process.
+simulates federation within one process. Its knowledge-graph hooks call
+`kg_*` from `src/core/knowledge.nova`, archived in audit F-11
+([ARCHIVE.md](../ARCHIVE.md)).
 
 ### Node
 

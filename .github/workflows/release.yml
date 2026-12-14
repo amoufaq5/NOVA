@@ -17,7 +17,8 @@ permissions:
 jobs:
   # Original tarball-only matrix: cross-compiles every target from
   # ubuntu-latest. Kept untouched so existing release consumers (the
-  # `install.sh` one-liner, the Homebrew formula) keep working.
+  # `install.sh` one-liner, the Homebrew formula) keep working. The
+  # `release` job adds a SHA256SUMS file over all artifacts.
   build:
     name: Build ${{ matrix.target }}
     runs-on: ubuntu-latest
@@ -241,6 +242,22 @@ jobs:
             -exec cp {} release/ \;
           ls -la release/
 
+      # One SHA256SUMS file covering every artifact in the release.
+      # tools/install.sh downloads it from the same release and refuses to
+      # install a tarball whose hash is missing from it or does not match.
+      - name: Generate SHA256SUMS
+        run: |
+          cd release
+          shopt -s nullglob
+          files=( *.tar.gz *.deb *.pkg *.msi )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no release artifacts found" >&2
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+
       - name: Resolve tag name
         id: tag
         run: |
@@ -257,6 +274,7 @@ jobs:
           name: Nova ${{ steps.tag.outputs.name }}
           generate_release_notes: true
           files: |
+            release/SHA256SUMS
             release/*.tar.gz
             release/*.sha256
             release/*.deb

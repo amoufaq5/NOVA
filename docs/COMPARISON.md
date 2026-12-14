@@ -478,6 +478,8 @@ pointer and an int, due to object headers, type pointers, and reference counts).
 
 ### 2f. Signal/Event Processing
 
+> **Archived (audit F-11):** the Nova code below imports `src/core/` (and `src/runtime/scheduler.nova`, which depends on it). Those libraries were removed from the main line; see [ARCHIVE.md](../ARCHIVE.md). It does not build without restoring them.
+
 **Nova** -- built-in flow operators and cognitive primitives
 ```nova
 import "src/core/moment.nova"
@@ -622,6 +624,8 @@ compiled into the generated machine code.
 
 This example demonstrates a full cognitive architecture. Only Nova has
 first-class language support for this pattern.
+
+> **Archived (audit F-11):** the Nova code below imports `src/core/` (and `src/runtime/scheduler.nova`, which depends on it). Those libraries were removed from the main line; see [ARCHIVE.md](../ARCHIVE.md). It does not build without restoring them.
 
 **Nova** -- declarative mind architecture
 ```nova

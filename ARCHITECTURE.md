@@ -82,9 +82,11 @@ The shape is a classic compiler-then-runtime, but two details are not
 classic:
 
 1. **Mind / soul / system declarations are first-class.** The
-   compiler parses `mind`, `soul`, and `system` blocks directly. The
-   runtime maintains the corresponding cognitive primitives (moments,
-   signals, nodes, channels, beliefs, goals, imagination).
+   compiler parses `mind`, `soul`, and `system` blocks directly. They
+   lower to calls into the cognitive primitives (moments, signals,
+   nodes, channels, souls, systems), whose libraries (`src/core/`,
+   `src/mind/`, `src/agent/`, `src/cognitive/`) were archived in audit
+   F-11; see [ARCHIVE.md](ARCHIVE.md) and §9.
 2. **The compiler is the runtime.** Both are NOVA. Anything you can
    write at runtime, the compiler also uses.
 
@@ -94,6 +96,7 @@ classic:
 NOVA/
 ├── ARCHITECTURE.md          ← this file
 ├── README.md                ← user-facing language tour
+├── ARCHIVE.md               ← removed code (MSC libraries) + how to restore
 ├── NEXT_SESSION.md          ← cumulative session notes
 ├── VERSION                  ← semver
 ├── STABILITY_AUDIT.md       ← language + ABI stability inventory
@@ -132,14 +135,7 @@ src/
 │   └── compiler.nova    808 lines  — top-level driver
 ├── runtime/           Built-in runtime modules (~7,700 lines NOVA)
 │   └── 34 modules (alloc, simd, tensor, json, ffi, ...)
-├── core/              Cognitive primitives (moments, signals, ...)
-│   └── 20 modules (moment, signal, node, soul, system, belief, ...)
-├── mind/              Whole-mind orchestrations
-│   └── 5 modules (academic, experiential, emotion, memory, reasoning)
-├── agent/             Agent-level: cognitive LLM, RAG, preprocess
-│   └── 4 modules
-├── cognitive/         Predictive-coding, active-inference, SDR, HDC
-│   └── 10 modules
+│   (core/, mind/, agent/, cognitive/ were archived: ARCHIVE.md)
 ├── tooling/           Profiler, time machine, visualizer
 │   └── 4 modules
 └── pkg/               Module/package management
@@ -496,70 +492,32 @@ Audit: [`SIMD_AUDIT.md`](./SIMD_AUDIT.md).
 | `crypto.nova` | The crypto-runtime entry points. |
 | `federation.nova` | Federation primitives at runtime. |
 
-## 9. Cognitive layer (`src/core/`, `src/mind/`, `src/cognitive/`)
+## 9. Cognitive layer (archived)
 
-This is the layer that distinguishes NOVA from a generic systems
-language. It composes from three levels.
+The Moment-Signal Computing libraries `src/core/` (19 modules: moment,
+signal, node, channel, soul, system, belief, goal, safety, imagination,
+concept, knowledge, ...), `src/mind/` (5 whole-mind systems),
+`src/cognitive/` (10 primitives: HDC, SDR, active inference, predictive
+coding, ...) and `src/agent/` (agent, cognitive LLM, preprocess, RAG)
+were removed from the main line in audit F-11 (owner decision
+2026-12-14): nothing outside their own tests and examples used them,
+and CrossEngin imports only `std/*` runtime modules. [ARCHIVE.md](ARCHIVE.md)
+lists every removed file and how to restore it.
 
-### 9.1 Core primitives (`src/core/`)
+What is left behind:
 
-| Module | Role |
-|---|---|
-| `moment.nova` | A structured moment — what happened, who, what was felt, consequences. |
-| `signal.nova` | A typed signal carrying a moment between nodes. |
-| `signal_flow.nova` | The flow-operator runtime. |
-| `node.nova` | A cognitive processing node (perceiver / knower / rememberer / reasoner / feeler / actor). |
-| `channel.nova` | The channel between nodes. |
-| `path.nova` | Cognitive-path encoding. |
-| `parts.nova` | Sub-node "parts" (the substrate building block). |
-| `gates.nova` | Gate types for the substrate router. |
-| `reader.nova` | The reader-pipeline primitives. |
-| `concept.nova` | Concept hierarchy + property inheritance + multi-vector embedding (v4.1, commit `46f03a1`). |
-| `knowledge.nova` | KG primitives. |
-| `similarity.nova` | Similarity scoring (Jaccard structural + cosine semantic). |
-| `belief.nova` | Bayesian belief — Beta-distribution evidence accumulation (v4.1, `e521870`). |
-| `goal.nova` | Goal engine — priority-sorted goals + four drive generators (v4.1, `e521870`). |
-| `safety.nova` | Safety/audit — three permission tiers + reversibility classification + circular-buffer decision log (v4.1, `e521870`). |
-| `imagination.nova` | World model + forward simulation + counterfactual + dream recombination + scenario planning (v4.1, `e521870`). |
-| `soul.nova` | The soul declaration runtime (purpose, values, drives, feelings) (`2042d44`). |
-| `system.nova` | The system declaration runtime — composes multiple minds + bridges + a soul (`2b68f34`). |
-| `synapse.nova` | Synapse-graph primitives. |
+- The compiler still parses `mind` / `soul` / `system` / `path` blocks
+  and the flow operators; codegen lowers them to calls such as
+  `node_new`, `soul_new`, `system_new`, `channel_*` and `scheduler_*`,
+  which were defined in the archived files. A program using that syntax
+  fails with "undeclared callee" unless the files are restored.
+- `src/runtime/scheduler.nova` calls into the archived node / signal /
+  channel code; `src/runtime/federation.nova` and
+  `src/tooling/kg_visualizer.nova` call `kg_*` from the archived
+  `src/core/knowledge.nova` (their tests, `test_federation` and
+  `test_kg_visualizer`, were already in `tests/known_failures.txt`).
 
-### 9.2 Whole-mind systems (`src/mind/`)
-
-| Module | Role |
-|---|---|
-| `academic.nova` | The "academic" mind — knows things. |
-| `experiential.nova` | The "experiential" mind — remembers things. |
-| `emotion.nova` | The "emotion" mind — feels things. |
-| `memory.nova` | The "memory" mind — recalls things. |
-| `reasoning.nova` | The "reasoning" mind — deduces things. |
-
-### 9.3 Cognitive computational primitives (`src/cognitive/`)
-
-| Module | Role |
-|---|---|
-| `active_inference.nova` | Active-inference / free-energy minimization. |
-| `associative.nova` | Associative-recall primitives. |
-| `atom_lifecycle.nova` | Atom birth/death tracking. |
-| `causal_library.nova` | Causal-relation library. |
-| `hdc.nova` | Hyperdimensional computing primitives. |
-| `predictive_coding.nova` | Predictive-coding error generation. |
-| `resonance.nova` | Co-activation resonance tracking. |
-| `sdr.nova` | Sparse Distributed Representations. |
-| `self_model.nova` | Self-modelling primitives. |
-| `skill.nova` | Skill / competence primitives. |
-
-### 9.4 Agent layer (`src/agent/`)
-
-| Module | Role |
-|---|---|
-| `agent.nova` | The agent shell. |
-| `cognitive_llm.nova` | LLM output routed through confidence + episodic memory + symbolic reasoning. |
-| `preprocess.nova` | Input preprocessing. |
-| `rag.nova` | Retrieval-augmented generation (BM25 + n-grams + cognitive dimensions). |
-
-### 9.5 Tooling layer (`src/tooling/`)
+### 9.1 Tooling layer (`src/tooling/`)
 
 | Module | Role |
 |---|---|
@@ -709,7 +667,7 @@ tests/
 examples/
 ├── 60+ example programs
 ├── hello.nova                   — minimal example
-├── full_mind.nova               — full cognitive architecture demo
+├── full_mind.nova               — cognitive architecture demo (self-contained)
 ├── kg_visualizer_demo.nova      — KG visualization
 ├── tcp_echo_server.nova         — networking
 ├── concurrency.nova             — coroutines
@@ -824,63 +782,10 @@ This document is the **index**. The deep-dives are:
 | `src/runtime/confidence.nova` | foundational | original |
 | `src/runtime/federation.nova` | foundational | original |
 
-### 15.3 Core cognitive primitives
+### 15.3-15.6 Core / mind / cognitive / agent (archived)
 
-| File | Round | SHA |
-|---|---|---|
-| `src/core/moment.nova` | foundational | original |
-| `src/core/signal.nova` | foundational | original |
-| `src/core/signal_flow.nova` | foundational | original |
-| `src/core/node.nova` | foundational | original |
-| `src/core/channel.nova` | foundational | original |
-| `src/core/path.nova` | foundational | original |
-| `src/core/parts.nova` | foundational | original |
-| `src/core/gates.nova` | foundational | original |
-| `src/core/reader.nova` | foundational | original |
-| `src/core/concept.nova` | v4.1 lead-in | `46f03a1` |
-| `src/core/knowledge.nova` | Phase 3 | `96265ed` |
-| `src/core/similarity.nova` | foundational | original |
-| `src/core/belief.nova` | NOVA v4.1 | `e521870` |
-| `src/core/goal.nova` | NOVA v4.1 | `e521870` |
-| `src/core/safety.nova` | NOVA v4.1 | `e521870` |
-| `src/core/imagination.nova` | NOVA v4.1 | `e521870` |
-| `src/core/soul.nova` | `2042d44` | `2042d44` |
-| `src/core/system.nova` | `2b68f34` | `2b68f34` |
-| `src/core/synapse.nova` | foundational | original |
-
-### 15.4 Mind systems
-
-| File | Round | SHA |
-|---|---|---|
-| `src/mind/academic.nova` | foundational | original |
-| `src/mind/experiential.nova` | foundational | original |
-| `src/mind/emotion.nova` | foundational | original |
-| `src/mind/memory.nova` | foundational | original |
-| `src/mind/reasoning.nova` | foundational | original |
-
-### 15.5 Cognitive computational primitives
-
-| File | Round | SHA |
-|---|---|---|
-| `src/cognitive/active_inference.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/associative.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/atom_lifecycle.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/causal_library.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/hdc.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/predictive_coding.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/resonance.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/sdr.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/self_model.nova` | N1-N11 batch | `73795eb` |
-| `src/cognitive/skill.nova` | N1-N11 batch | `73795eb` |
-
-### 15.6 Agent layer
-
-| File | Round | SHA |
-|---|---|---|
-| `src/agent/agent.nova` | NOVA v4.1 | `e521870` |
-| `src/agent/cognitive_llm.nova` | NOVA v4.0 | `438e798` |
-| `src/agent/preprocess.nova` | NOVA v4.0 | `438e798` |
-| `src/agent/rag.nova` | NOVA v4.0 | `438e798` |
+Removed in audit F-11; the file list, line counts and restore commands
+are in [ARCHIVE.md](ARCHIVE.md).
 
 ### 15.7 Tooling layer
 

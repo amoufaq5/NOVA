@@ -17,4 +17,4 @@ Nova is a self-hosting compiled language with zero runtime
 dependencies. It emits GAS-syntax x86-64 (and ARM64) assembly that
 the system toolchain assembles and links into native Mach-O binaries.
 
-Homepage: https://github.com/nova-lang/nova
+Homepage: https://github.com/amoufaq5/NOVA
